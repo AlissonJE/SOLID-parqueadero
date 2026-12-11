@@ -2,13 +2,16 @@ package parqueadero.servicio;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.TipoVehiculo;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.Notificador;
+import parqueadero.pago.MedioPago;
 import parqueadero.repositorio.RepositorioRegistros;
 import parqueadero.roles.OperacionesAdministracion;
 import parqueadero.roles.OperacionesTaquilla;
@@ -20,16 +23,18 @@ public class ParqueaderoService implements OperacionesTaquilla, OperacionesAdmin
     private final Notificador notificador;
     private final List<TipoVehiculo> tiposVehiculo;
 
-    private double totalEfectivo = 0;
-    private double totalTarjeta = 0;
-    private double totalNequi = 0;
-    private int consecutivoNequi = 1000;
+    private final Map<String, MedioPago> mediosPago = new LinkedHashMap<>();
+    private final Map<String, Double> totalesPorMedio = new LinkedHashMap<>();
 
     public ParqueaderoService(RepositorioRegistros repositorio, Notificador notificador,
-            List<TipoVehiculo> tiposVehiculo) {
+            List<TipoVehiculo> tiposVehiculo, List<MedioPago> medios) {
         this.repositorio = repositorio;
         this.notificador = notificador;
         this.tiposVehiculo = tiposVehiculo;
+        for (MedioPago medio : medios) {
+            mediosPago.put(medio.getNombre(), medio);
+            totalesPorMedio.put(medio.getNombre(), 0.0);
+        }
     }
 
     @Override
@@ -69,30 +74,20 @@ public class ParqueaderoService implements OperacionesTaquilla, OperacionesAdmin
         long horas = minutos / 60;
         if (minutos % 60 != 0) {
             horas = horas + 1;
-        }Moneda.java
+        }
 
         double valor = registro.getVehiculo().getTipo().calcularTarifa(horas);
         valor = registro.getCliente().aplicarDescuento(valor);
 
-        String referencia = "";
-        switch (medioPago) {
-            case "EFECTIVO":
-                totalEfectivo = totalEfectivo + valor;
-                break;
-            case "TARJETA":
-                valor = valor + (valor * 0.03);
-                totalTarjeta = totalTarjeta + valor;
-                break;
-            case "NEQUI":
-                consecutivoNequi++;
-                referencia = "NEQUI-" + consecutivoNequi;
-                totalNequi = totalNequi + valor;
-                break;
-            default:
-                System.out.println("Medio de pago no valido: " + medioPago);
-                System.out.println();
-                return;
+        MedioPago medio = mediosPago.get(medioPago);
+        if (medio == null) {
+            System.out.println("Medio de pago no valido: " + medioPago);
+            System.out.println();
+            return;
         }
+        valor = medio.aplicarRecargo(valor);
+        String referencia = medio.generarReferencia();
+        totalesPorMedio.merge(medioPago, valor, Double::sum);
 
         registro.getCliente().pagar(valor);
         registro.registrarSalida(hora, valor, medioPago);
@@ -122,17 +117,17 @@ public class ParqueaderoService implements OperacionesTaquilla, OperacionesAdmin
 
     @Override
     public void cerrarCaja() {
-        double total = totalEfectivo + totalTarjeta + totalNequi;
+        double total = 0;
         System.out.println("======= CIERRE DE CAJA =======");
-        System.out.println("Efectivo: " + Moneda.formatear(totalEfectivo));
-        System.out.println("Tarjeta:  " + Moneda.formatear(totalTarjeta));
-        System.out.println("Nequi:    " + Moneda.formatear(totalNequi));
-        System.out.println("Total:    " + Moneda.formatear(total));
+        for (MedioPago medio : mediosPago.values()) {
+            double subtotal = totalesPorMedio.get(medio.getNombre());
+            total = total + subtotal;
+            System.out.println(String.format("%-9s %s", medio.getEtiqueta() + ":", Moneda.formatear(subtotal)));
+        }
+        System.out.println(String.format("%-9s %s", "Total:", Moneda.formatear(total)));
         System.out.println("==============================");
         System.out.println();
-        totalEfectivo = 0;
-        totalTarjeta = 0;
-        totalNequi = 0;
+        totalesPorMedio.replaceAll((nombre, valor) -> 0.0);
     }
 
     @Override

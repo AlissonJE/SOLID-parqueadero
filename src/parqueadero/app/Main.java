@@ -14,6 +14,10 @@ import parqueadero.modelo.TipoVehiculo;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.Notificador;
 import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.pago.MedioEfectivo;
+import parqueadero.pago.MedioNequi;
+import parqueadero.pago.MedioPago;
+import parqueadero.pago.MedioTarjeta;
 import parqueadero.repositorio.RepositorioMemoria;
 import parqueadero.repositorio.RepositorioRegistros;
 import parqueadero.roles.Administrador;
@@ -31,7 +35,9 @@ public class Main {
         TipoVehiculo bicicleta = new TipoBicicleta();
         List<TipoVehiculo> tipos = List.of(carro, moto, bicicleta);
 
-        ParqueaderoService servicio = new ParqueaderoService(repositorio, notificador, tipos);
+        List<MedioPago> medios = List.of(new MedioEfectivo(), new MedioTarjeta(), new MedioNequi());
+
+        ParqueaderoService servicio = new ParqueaderoService(repositorio, notificador, tipos, medios);
         Taquillero taquillero = new Taquillero("Pedro", servicio);
         Administrador administrador = new Administrador("Laura", servicio);
 
