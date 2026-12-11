@@ -7,6 +7,10 @@ import parqueadero.modelo.Carro;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Moto;
+import parqueadero.notificacion.Notificador;
+import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.repositorio.RepositorioMemoria;
+import parqueadero.repositorio.RepositorioRegistros;
 import parqueadero.roles.Administrador;
 import parqueadero.roles.Taquillero;
 import parqueadero.servicio.ParqueaderoService;
@@ -14,7 +18,9 @@ import parqueadero.servicio.ParqueaderoService;
 public class Main {
 
     public static void main(String[] args) {
-        ParqueaderoService servicio = new ParqueaderoService();
+        RepositorioRegistros repositorio = new RepositorioMemoria();
+        Notificador notificador = new NotificadorCorreo();
+        ParqueaderoService servicio = new ParqueaderoService(repositorio, notificador);
         Taquillero taquillero = new Taquillero("Pedro", servicio);
         Administrador administrador = new Administrador("Laura", servicio);
 

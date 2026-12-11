@@ -1,13 +1,11 @@
 package parqueadero.roles;
 
-import parqueadero.servicio.ParqueaderoService;
-
 public class Administrador implements OperacionesAdministracion {
 
     private String nombre;
-    private ParqueaderoService servicio;
+    private OperacionesAdministracion servicio;
 
-    public Administrador(String nombre, ParqueaderoService servicio) {
+    public Administrador(String nombre, OperacionesAdministracion servicio) {
         this.nombre = nombre;
         this.servicio = servicio;
     }
