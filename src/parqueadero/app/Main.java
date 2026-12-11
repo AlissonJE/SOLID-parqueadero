@@ -8,12 +8,14 @@ import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteEstudiante;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.TipoBicicleta;
+import parqueadero.modelo.TipoCamioneta;
 import parqueadero.modelo.TipoCarro;
 import parqueadero.modelo.TipoMoto;
 import parqueadero.modelo.TipoVehiculo;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.Notificador;
 import parqueadero.notificacion.NotificadorCorreo;
+import parqueadero.pago.MedioDaviplata;
 import parqueadero.pago.MedioEfectivo;
 import parqueadero.pago.MedioNequi;
 import parqueadero.pago.MedioPago;
@@ -38,9 +40,11 @@ public class Main {
         TipoVehiculo carro = new TipoCarro();
         TipoVehiculo moto = new TipoMoto();
         TipoVehiculo bicicleta = new TipoBicicleta();
-        List<TipoVehiculo> tipos = List.of(carro, moto, bicicleta);
+        TipoVehiculo camioneta = new TipoCamioneta();
+        List<TipoVehiculo> tipos = List.of(carro, moto, bicicleta, camioneta);
 
-        List<MedioPago> medios = List.of(new MedioEfectivo(), new MedioTarjeta(), new MedioNequi());
+        List<MedioPago> medios = List.of(new MedioEfectivo(), new MedioTarjeta(), new MedioNequi(),
+                new MedioDaviplata());
 
         Caja caja = new Caja(medios);
         ParqueaderoService servicio = new ParqueaderoService(
@@ -65,6 +69,9 @@ public class Main {
         taquillero.registrarSalida("B-07", LocalDateTime.of(2026, 11, 27, 12, 0), "TARJETA");
         taquillero.registrarSalida("DEF456", LocalDateTime.of(2026, 11, 27, 17, 0), "EFECTIVO");
         taquillero.registrarSalida("ZZZ000", LocalDateTime.of(2026, 11, 27, 17, 5), "EFECTIVO");
+
+        taquillero.registrarEntrada(new Vehiculo("JKL321", camioneta), jorge, LocalDateTime.of(2026, 11, 27, 13, 0));
+        taquillero.registrarSalida("JKL321", LocalDateTime.of(2026, 11, 27, 15, 30), "DAVIPLATA");
 
         administrador.cerrarCaja();
         administrador.generarReporteMensual();
