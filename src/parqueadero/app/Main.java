@@ -22,7 +22,12 @@ import parqueadero.repositorio.RepositorioMemoria;
 import parqueadero.repositorio.RepositorioRegistros;
 import parqueadero.roles.Administrador;
 import parqueadero.roles.Taquillero;
+import parqueadero.servicio.Caja;
+import parqueadero.servicio.CalculadoraTarifa;
+import parqueadero.servicio.CampanaPromocional;
+import parqueadero.servicio.ImpresorConsola;
 import parqueadero.servicio.ParqueaderoService;
+import parqueadero.servicio.ReporteMensual;
 
 public class Main {
 
@@ -37,9 +42,12 @@ public class Main {
 
         List<MedioPago> medios = List.of(new MedioEfectivo(), new MedioTarjeta(), new MedioNequi());
 
-        ParqueaderoService servicio = new ParqueaderoService(repositorio, notificador, tipos, medios);
+        Caja caja = new Caja(medios);
+        ParqueaderoService servicio = new ParqueaderoService(
+                repositorio, notificador, new CalculadoraTarifa(), caja, new ImpresorConsola());
         Taquillero taquillero = new Taquillero("Pedro", servicio);
-        Administrador administrador = new Administrador("Laura", servicio);
+        Administrador administrador = new Administrador("Laura", caja,
+                new ReporteMensual(repositorio, tipos), new CampanaPromocional(repositorio, notificador));
 
         Cliente ana = new Cliente("Ana Gomez", "ana@correo.com");
         Cliente luis = new ClienteEstudiante("Luis Rios", null);
