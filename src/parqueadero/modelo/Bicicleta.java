@@ -2,7 +2,7 @@ package parqueadero.modelo;
 
 public class Bicicleta extends Vehiculo {
 
-    public Bicicleta(String codigoFicha) {
-        super(codigoFicha, "BICICLETA");
+    public Bicicleta(String identificador) {
+        super(identificador, new TipoBicicleta());
     }
 }
