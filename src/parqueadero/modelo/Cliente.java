@@ -1,16 +1,24 @@
 package parqueadero.modelo;
 
+import parqueadero.util.Moneda;
+
 public class Cliente {
 
-    protected String nombre;
-    protected String correo;
-    protected boolean estudiante;
-    protected double totalPagado;
+    private final String nombre;
+    private final String correo;
+    private double totalPagado;
 
-    public Cliente(String nombre, String correo, boolean estudiante) {
+    public Cliente(String nombre, String correo) {
         this.nombre = nombre;
         this.correo = correo;
-        this.estudiante = estudiante;
+    }
+
+    public double aplicarDescuento(double valor) {
+        return valor;
+    }
+
+    public String textoValor(double valor) {
+        return Moneda.formatear(valor);
     }
 
     public void pagar(double valor) {
@@ -23,10 +31,6 @@ public class Cliente {
 
     public String getCorreo() {
         return correo;
-    }
-
-    public boolean isEstudiante() {
-        return estudiante;
     }
 
     public double getTotalPagado() {

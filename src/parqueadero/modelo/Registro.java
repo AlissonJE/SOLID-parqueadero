@@ -4,12 +4,60 @@ import java.time.LocalDateTime;
 
 public class Registro {
 
-    public String identificador;
-    public String tipo;
-    public Cliente cliente;
-    public LocalDateTime horaEntrada;
-    public LocalDateTime horaSalida;
-    public double valor;
-    public String medioPago;
-    public boolean activo;
+    private final Vehiculo vehiculo;
+    private final Cliente cliente;
+    private final LocalDateTime horaEntrada;
+    private LocalDateTime horaSalida;
+    private double valor;
+    private String medioPago;
+    private boolean activo = true;
+
+    public Registro(Vehiculo vehiculo, Cliente cliente, LocalDateTime horaEntrada) {
+        this.vehiculo = vehiculo;
+        this.cliente = cliente;
+        this.horaEntrada = horaEntrada;
+    }
+
+    public void registrarSalida(LocalDateTime horaSalida, double valor, String medioPago) {
+        this.horaSalida = horaSalida;
+        this.valor = valor;
+        this.medioPago = medioPago;
+        this.activo = false;
+    }
+
+    public Vehiculo getVehiculo() {
+        return vehiculo;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public LocalDateTime getHoraEntrada() {
+        return horaEntrada;
+    }
+
+    public LocalDateTime getHoraSalida() {
+        return horaSalida;
+    }
+
+    public double getValor() {
+        return valor;
+    }
+
+    public String getMedioPago() {
+        return medioPago;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public String getIdentificador() {
+        return vehiculo.getIdentificador();
+    }
+
+    public String getNombreTipo() {
+        return vehiculo.getTipo().getNombre();
+    }
 }

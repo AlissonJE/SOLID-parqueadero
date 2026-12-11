@@ -2,10 +2,10 @@ package parqueadero.modelo;
 
 public class Vehiculo {
 
-    protected String identificador;
-    protected String tipo;
+    private final String identificador;
+    private final TipoVehiculo tipo;
 
-    public Vehiculo(String identificador, String tipo) {
+    public Vehiculo(String identificador, TipoVehiculo tipo) {
         this.identificador = identificador;
         this.tipo = tipo;
     }
@@ -14,7 +14,7 @@ public class Vehiculo {
         return identificador;
     }
 
-    public String getTipo() {
+    public TipoVehiculo getTipo() {
         return tipo;
     }
 }
